@@ -1,0 +1,88 @@
+{
+  "project": {
+    "area": 180,
+    "floors": 2,
+    "region": "Tashkent",
+    "buildingType": "residential",
+    "style": "modern"
+  },
+  "houseSummary": {
+    "text": "Mock backend response: 180 m2, 2 qavatli residential loyiha uchun 3D report.",
+    "readinessScore": 78,
+    "readinessBreakdown": [
+      {
+        "key": "base",
+        "label": "Boshlang'ich loyiha konteksti",
+        "points": 45,
+        "reason": "AI dastlabki smeta va checklist tuzishi uchun minimal kontekst."
+      },
+      {
+        "key": "area",
+        "label": "Maydon kiritilgan",
+        "points": 8,
+        "reason": "Material va narx hisobining asosiy ko'rsatkichi."
+      },
+      {
+        "key": "floors",
+        "label": "Qavat soni kiritilgan",
+        "points": 8,
+        "reason": "Konstruktiv yuklama, muddat va ishchi soniga ta'sir qiladi."
+      },
+      {
+        "key": "risks",
+        "label": "Risklar uchun chegirma",
+        "points": -4,
+        "reason": "1 ta risk belgisi topildi."
+      }
+    ],
+    "readinessFormula": {
+      "explanation": "Mock: backend tayyor bo'lmaganda UI test qilish uchun alohida JSON."
+    }
+  },
+  "totalEstimatedCost": {
+    "amount": 74500,
+    "currency": "USD"
+  },
+  "durationEstimate": {
+    "value": 8,
+    "unit": "months"
+  },
+  "stages": [
+    {
+      "id": "foundation",
+      "name": "Fundament",
+      "description": "Fundament va yer ishlari uchun hisob-kitob.",
+      "modelPart": "foundation",
+      "order": 1,
+      "materials": [
+        {
+          "name": "Beton M300",
+          "quantity": 42,
+          "unit": "m3",
+          "estimatedCost": 2500,
+          "currency": "USD",
+          "supplierType": "Beton zavod",
+          "supplierName": null
+        }
+      ],
+      "laborCost": {
+        "amount": 900,
+        "currency": "USD"
+      },
+      "equipmentCost": {
+        "amount": 300,
+        "currency": "USD"
+      },
+      "stageTotalCost": {
+        "amount": 5200,
+        "currency": "USD"
+      },
+      "risks": [
+        "Beton narxi mavsumga qarab o'zgarishi mumkin."
+      ],
+      "recommendations": [
+        "10-15% zaxira budjet qoldirish tavsiya qilinadi."
+      ]
+    }
+  ]
+}

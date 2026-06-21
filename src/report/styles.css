@@ -1,0 +1,393 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: #fbfaf7;
+  color: #24170f;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.reportShell {
+  min-height: 100vh;
+  background:
+    linear-gradient(90deg, rgba(251, 250, 247, 0.96) 0 260px, rgba(251, 250, 247, 0.28) 260px 100%),
+    linear-gradient(180deg, #ffffff 0%, #f7f2ec 100%);
+}
+
+.inputRail {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 10;
+  width: 260px;
+  border-right: 1px solid #ead9ca;
+  background: rgba(255, 252, 248, 0.94);
+  padding: 24px 22px;
+  overflow-y: auto;
+}
+
+.railHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.railHeader b {
+  font-size: 24px;
+}
+
+.railHeader span {
+  color: #8a674b;
+  font-size: 13px;
+}
+
+.reportForm {
+  display: grid;
+  gap: 12px;
+}
+
+.reportForm label {
+  display: grid;
+  gap: 6px;
+  color: #71523b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.reportForm input {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid #ead4bf;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #24170f;
+  padding: 9px 10px;
+  outline: none;
+}
+
+.reportForm input:focus {
+  border-color: #ff7a18;
+  box-shadow: 0 0 0 3px rgba(255, 122, 24, 0.14);
+}
+
+.reportForm button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: #ff6b00;
+  color: #ffffff;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.reportForm button:disabled {
+  cursor: wait;
+  opacity: 0.64;
+}
+
+.modelStage {
+  position: fixed;
+  inset: 0 0 0 260px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.modelViewport {
+  width: min(64vw, 900px);
+  height: min(72vh, 760px);
+}
+
+.modelViewport canvas {
+  display: block;
+}
+
+.reportContent {
+  position: relative;
+  z-index: 3;
+  width: min(620px, calc(100vw - 300px));
+  margin-left: auto;
+  padding: 52px 36px 120px 0;
+}
+
+.summaryBand,
+.stagePanel,
+.stateBox {
+  border: 1px solid rgba(255, 122, 24, 0.28);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 44px rgba(60, 38, 18, 0.08);
+}
+
+.summaryBand {
+  padding: 26px;
+  margin-bottom: 42px;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: #ff6b00;
+  font-size: 13px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.summaryText h1 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.12;
+}
+
+.summaryMeta,
+.summaryMetrics,
+.stageCosts,
+.readinessGrid {
+  display: grid;
+  gap: 10px;
+}
+
+.summaryMeta {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 18px;
+}
+
+.summaryMeta span,
+.summaryMetrics div,
+.stageCosts div,
+.readinessItem {
+  border-radius: 6px;
+  background: #f8efe6;
+  padding: 10px;
+}
+
+.summaryMetrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 18px;
+}
+
+.summaryMetrics small,
+.stageCosts small {
+  display: block;
+  color: #7f614a;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.summaryMetrics strong {
+  font-size: 18px;
+}
+
+.readinessDetails {
+  margin-top: 18px;
+  border-top: 1px solid #ead9ca;
+  padding-top: 14px;
+}
+
+.readinessDetails summary {
+  cursor: pointer;
+  color: #24170f;
+  font-weight: 900;
+}
+
+.readinessGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 14px;
+}
+
+.readinessItem b,
+.readinessItem span,
+.readinessItem small {
+  display: block;
+}
+
+.readinessItem b {
+  color: #ff6b00;
+  font-size: 18px;
+}
+
+.readinessItem small {
+  color: #6e5b4c;
+  margin-top: 4px;
+}
+
+.stateBox {
+  padding: 18px;
+  margin-bottom: 18px;
+  color: #6e533e;
+  font-weight: 800;
+}
+
+.errorBox {
+  border-color: rgba(190, 36, 36, 0.32);
+  color: #9b1c1c;
+}
+
+.stageScroll {
+  display: grid;
+  gap: 38px;
+}
+
+.stageSection {
+  min-height: 82vh;
+  display: flex;
+  align-items: center;
+}
+
+.stagePanel {
+  width: 100%;
+  padding: 24px;
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 360ms ease, transform 360ms ease;
+}
+
+.stagePanel.active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.stageHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.stageHeader h2 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.stageHeader strong {
+  color: #ff6b00;
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+.stageDescription {
+  color: #6e533e;
+  line-height: 1.55;
+}
+
+.costTableWrap {
+  overflow-x: auto;
+  border: 1px solid #ead9ca;
+  border-radius: 8px;
+}
+
+.costTable {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+}
+
+.costTable th,
+.costTable td {
+  padding: 11px 12px;
+  border-bottom: 1px solid #f0dfd0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.costTable th {
+  color: #7b583f;
+  font-size: 12px;
+}
+
+.costTable td {
+  font-size: 14px;
+}
+
+.stageCosts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 14px;
+}
+
+.noteBlock {
+  margin-top: 16px;
+  border-left: 3px solid #ff6b00;
+  padding-left: 14px;
+}
+
+.noteBlock h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.noteBlock p {
+  margin: 6px 0;
+  color: #5f4938;
+}
+
+.mutedState {
+  border: 1px dashed #d9bfaa;
+  border-radius: 6px;
+  color: #7b6452;
+  padding: 12px;
+}
+
+@media (max-width: 920px) {
+  .inputRail {
+    position: relative;
+    width: 100%;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid #ead9ca;
+  }
+
+  .reportForm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reportForm button {
+    grid-column: 1 / -1;
+  }
+
+  .modelStage {
+    position: sticky;
+    top: 0;
+    inset: auto;
+    height: 48vh;
+    background: linear-gradient(180deg, #fffaf5 0%, rgba(255, 250, 245, 0.75) 100%);
+  }
+
+  .modelViewport {
+    width: 100%;
+    height: 48vh;
+  }
+
+  .reportContent {
+    width: 100%;
+    padding: 24px 16px 80px;
+  }
+
+  .summaryMeta,
+  .summaryMetrics,
+  .stageCosts,
+  .readinessGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .stageSection {
+    min-height: auto;
+    padding: 18px 0;
+  }
+
+  .stagePanel {
+    opacity: 1;
+    transform: none;
+  }
+}

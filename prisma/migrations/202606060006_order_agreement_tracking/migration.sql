@@ -1,0 +1,13 @@
+ALTER TABLE "Order"
+ADD COLUMN IF NOT EXISTS "paymentStatus" TEXT NOT NULL DEFAULT 'NOT_AGREED',
+ADD COLUMN IF NOT EXISTS "paymentMethod" TEXT,
+ADD COLUMN IF NOT EXISTS "invoiceNumber" TEXT,
+ADD COLUMN IF NOT EXISTS "invoiceNote" TEXT,
+ADD COLUMN IF NOT EXISTS "paidAmount" DOUBLE PRECISION NOT NULL DEFAULT 0,
+ADD COLUMN IF NOT EXISTS "paidAt" TIMESTAMP(3),
+ADD COLUMN IF NOT EXISTS "deliveryStatus" TEXT NOT NULL DEFAULT 'NOT_STARTED',
+ADD COLUMN IF NOT EXISTS "deliveredAt" TIMESTAMP(3),
+ADD COLUMN IF NOT EXISTS "refundReason" TEXT;
+
+CREATE INDEX IF NOT EXISTS "Order_paymentStatus_createdAt_idx" ON "Order"("paymentStatus", "createdAt");
+CREATE INDEX IF NOT EXISTS "Order_deliveryStatus_createdAt_idx" ON "Order"("deliveryStatus", "createdAt");

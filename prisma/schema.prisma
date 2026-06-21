@@ -1,0 +1,416 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  PROVIDER
+  ADMIN
+}
+
+enum ListingType {
+  MATERIAL
+  EQUIPMENT
+  SERVICE
+}
+
+enum ListingStatus {
+  MODERATION
+  VERIFIED
+  REJECTED
+  ARCHIVED
+}
+
+enum OrderStatus {
+  CREATED
+  ACCEPTED
+  CANCELLED
+  COMPLETED
+}
+
+enum BookingStatus {
+  CREATED
+  CONFIRMED
+  WAITLISTED
+  CANCELLED
+  COMPLETED
+}
+
+enum LeadStatus {
+  OPEN
+  OFFERED
+  ACCEPTED
+  CLOSED
+  EXPIRED
+}
+
+enum LeadOfferStatus {
+  SENT
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+enum ConversationStatus {
+  OPEN
+  CLOSED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String   @unique
+  passwordHash String?
+  city      String
+  role      UserRole @default(CUSTOMER)
+  accountStatus String @default("ACTIVE")
+  accountStatusNote String?
+  phoneVerifiedAt DateTime?
+  suspendedAt DateTime?
+  lastLoginAt DateTime?
+  sellerVerificationStatus String @default("UNVERIFIED")
+  sellerVerificationNote   String?
+  sellerVerifiedAt         DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  projects  Project[]
+  listings  Listing[]
+  orders    Order[]
+  bookings  Booking[]
+  sessions  UserSession[]
+  buyerLeads Lead[] @relation("BuyerLeads")
+  providerLeads Lead[] @relation("ProviderLeads")
+  sentOffers LeadOffer[] @relation("ProviderOffers")
+  conversationsAsBuyer Conversation[] @relation("BuyerConversations")
+  conversationsAsProvider Conversation[] @relation("ProviderConversations")
+  sentMessages Message[] @relation("SentMessages")
+  reportChatMessages ReportChatMessage[]
+  moderationAudits ModerationAudit[] @relation("AdminModerationAudits")
+  generatedReportPdfs ReportPdf[]
+}
+
+model UserSession {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  refreshTokenHash String? @unique
+  csrfTokenHash    String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  refreshExpiresAt DateTime?
+  revokedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Project {
+  id        String   @id @default(cuid())
+  userId    String?
+  title     String
+  city      String
+  area      Float
+  floors    Int
+  rooms     Int
+  style     String
+  wallType  String
+  roofType  String
+  inputJson Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User?    @relation(fields: [userId], references: [id])
+  reports Report[]
+}
+
+model Report {
+  id                String   @id @default(cuid())
+  projectId         String?
+  version           Int      @default(1)
+  datasetVersion    String?
+  priceVersion      String?
+  readinessScore    Int?
+  totalCostAmount   Float
+  totalCostCurrency String   @default("UZS")
+  durationValue     Int?
+  durationUnit      String?
+  requestJson       Json
+  responseJson      Json
+  stagesJson        Json
+  createdAt         DateTime @default(now())
+
+  project Project? @relation(fields: [projectId], references: [id])
+  leads   Lead[]
+  chatMessages ReportChatMessage[]
+  pdfs ReportPdf[]
+}
+
+model ReportPdf {
+  id            String   @id @default(cuid())
+  reportId      String
+  version       Int
+  status        String   @default("GENERATING")
+  storageDriver String   @default("local")
+  storageKey    String
+  fileName      String
+  mimeType      String   @default("application/pdf")
+  sizeBytes     Int?
+  checksum      String?
+  generatedById String?
+  errorMessage  String?
+  createdAt     DateTime @default(now())
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  generatedBy User? @relation(fields: [generatedById], references: [id], onDelete: SetNull)
+
+  @@unique([reportId, version])
+  @@index([reportId, createdAt])
+}
+
+model ReportChatMessage {
+  id          String   @id @default(cuid())
+  reportId    String
+  userId      String?
+  role        String
+  body        String
+  provider    String?
+  model       String?
+  grounded    Boolean  @default(true)
+  metadataJson Json?
+  createdAt   DateTime @default(now())
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  user   User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model Supplier {
+  id        String   @id @default(cuid())
+  name      String
+  city      String
+  phone     String?
+  status    String   @default("Moderation")
+  rating    Float?
+  trust     Int?
+  delivery  String?
+  stockJson Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  listings Listing[]
+}
+
+model Material {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  type        String?
+  defaultUnit String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  priceHistory PriceHistory[]
+}
+
+model PriceHistory {
+  id         String   @id @default(cuid())
+  materialId String
+  listingId  String?
+  region     String
+  unit       String
+  amount     Float
+  currency   String   @default("UZS")
+  source     String?
+  validFrom  DateTime @default(now())
+  validTo    DateTime?
+  createdAt  DateTime @default(now())
+
+  material Material @relation(fields: [materialId], references: [id])
+  listing  Listing? @relation(fields: [listingId], references: [id])
+}
+
+model Listing {
+  id          String        @id @default(cuid())
+  ownerId     String?
+  supplierId  String?
+  type        ListingType
+  status      ListingStatus @default(MODERATION)
+  business    String
+  title       String
+  materialKey String?
+  marketKey   String?
+  price       Float
+  currency    String        @default("UZS")
+  unit        String
+  stock       Float
+  phone       String
+  ownerPhone  String?
+  city        String
+  note        String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  owner    User?     @relation(fields: [ownerId], references: [id])
+  supplier Supplier? @relation(fields: [supplierId], references: [id])
+  orders   Order[]
+  priceHistory PriceHistory[]
+  matchedLeads Lead[]
+  leadOffers LeadOffer[]
+  conversations Conversation[]
+  moderationAudits ModerationAudit[]
+}
+
+model ModerationAudit {
+  id           String   @id @default(cuid())
+  listingId    String
+  adminId      String?
+  action       String
+  reason       String?
+  metadataJson Json?
+  createdAt    DateTime @default(now())
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  admin   User?   @relation("AdminModerationAudits", fields: [adminId], references: [id], onDelete: SetNull)
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  userId        String?
+  listingId     String?
+  item          String
+  qty           String?
+  supplier      String?
+  price         Float       @default(0)
+  currency      String      @default("UZS")
+  phone         String?
+  providerPhone String?
+  status        OrderStatus @default(CREATED)
+  paymentStatus String      @default("NOT_AGREED")
+  paymentMethod String?
+  invoiceNumber String?
+  invoiceNote   String?
+  paidAmount    Float       @default(0)
+  paidAt        DateTime?
+  deliveryStatus String     @default("NOT_STARTED")
+  deliveredAt   DateTime?
+  refundReason  String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  user    User?    @relation(fields: [userId], references: [id])
+  listing Listing? @relation(fields: [listingId], references: [id])
+  conversation Conversation?
+}
+
+model Booking {
+  id        String        @id @default(cuid())
+  userId    String?
+  kind      String
+  target    String
+  role      String?
+  days      Int           @default(0)
+  total     Float         @default(0)
+  currency  String        @default("UZS")
+  phone     String?
+  status    BookingStatus @default(CREATED)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  user User? @relation(fields: [userId], references: [id])
+}
+
+model Lead {
+  id             String     @id @default(cuid())
+  buyerId        String?
+  providerId     String?
+  listingId      String?
+  reportId       String?
+  materialKey    String?
+  marketKey      String?
+  type           ListingType
+  title          String
+  description    String?
+  quantity       Float?
+  unit           String?
+  region         String
+  budgetAmount   Float?
+  currency       String     @default("UZS")
+  matchScore     Int        @default(0)
+  status         LeadStatus @default(OPEN)
+  source         String     @default("report")
+  metadataJson   Json?
+  expiresAt      DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  buyer       User?      @relation("BuyerLeads", fields: [buyerId], references: [id], onDelete: SetNull)
+  provider    User?      @relation("ProviderLeads", fields: [providerId], references: [id], onDelete: SetNull)
+  listing     Listing?   @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  report      Report?    @relation(fields: [reportId], references: [id], onDelete: SetNull)
+  offers      LeadOffer[]
+  conversation Conversation?
+}
+
+model LeadOffer {
+  id          String          @id @default(cuid())
+  leadId      String
+  providerId  String
+  listingId   String?
+  priceAmount Float?
+  currency    String          @default("UZS")
+  unit        String?
+  message     String?
+  status      LeadOfferStatus @default(SENT)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  lead     Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  provider User     @relation("ProviderOffers", fields: [providerId], references: [id], onDelete: Cascade)
+  listing  Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
+}
+
+model Conversation {
+  id         String             @id @default(cuid())
+  buyerId    String?
+  providerId String?
+  listingId  String?
+  orderId    String?            @unique
+  leadId     String?            @unique
+  status     ConversationStatus @default(OPEN)
+  moderationStatus String        @default("CLEAR")
+  disputeStatus    String        @default("NONE")
+  adminIntervenedAt DateTime?
+  blockedAt        DateTime?
+  moderationNote   String?
+  moderationFlagsJson Json?
+  spamScore        Int           @default(0)
+  attachmentRisk   Int           @default(0)
+  riskScore        Int           @default(0)
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  buyer    User?     @relation("BuyerConversations", fields: [buyerId], references: [id], onDelete: SetNull)
+  provider User?     @relation("ProviderConversations", fields: [providerId], references: [id], onDelete: SetNull)
+  listing  Listing?  @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  order    Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  lead     Lead?     @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  messages Message[]
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  conversationId String
+  senderId       String?
+  body           String
+  metadataJson   Json?
+  readAt         DateTime?
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User?        @relation("SentMessages", fields: [senderId], references: [id], onDelete: SetNull)
+}
